@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>IoT Temperature Dashboard</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <style>
+   body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: white;
+  padding: 20px;
+}
+
+/* HEADER BLOCK */
+.header {
+  text-align: center;
+  padding: 20px;
+  margin-bottom: 30px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 15px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 2px;
+}
+
+.header p {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #b0bec5;
+}
+
+/* CARD BLOCK */
+.card {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(15px);
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(0,0,0,0.5);
+}
+
+h2 {
+  margin-bottom: 20px;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: #cfd8dc;
+}
+
+#temp {
+  font-size: 60px;
+  font-weight: bold;
+  display: block;
+  margin: 10px 0;
+}
+
+/* STATUS COLORS */
+.hot {
+  color: #ff4d4d;
+  text-shadow: 0 0 20px #ff4d4d;
+}
+
+.normal {
+  color: #00e676;
+  text-shadow: 0 0 20px #00e676;
+}
+
+.cold {
+  color: #40c4ff;
+  text-shadow: 0 0 20px #40c4ff;
+}
+
+.label {
+  font-size: 12px;
+  color: #bbb;
+  margin-top: 10px;
+}
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <h1>BYIRINGIRO EMMANUEL</h1>
+    <p>IoT Temperature Monitoring System</p>
+  </div>
+
+  <div class="card">
+    <h2>🌡 LIVE TEMPERATURE</h2>
+
+    <div id="temp" class="normal pulse">--</div>
+
+    <div class="label">Sensor: DHT11 | MQTT Live Feed</div>
+  </div>
+
+  <script>
+    const topic = "sensor_byiringiro_emmanuel";
+
+    const client = mqtt.connect("ws://broker.benax.rw:9001/mqtt");
+
+    const tempEl = document.getElementById("temp");
+
+    client.on("connect", function () {
+      client.subscribe(topic);
+    });
+
+    client.on("message", function (_, message) {
+      let temp = parseFloat(message.toString());
+      tempEl.innerHTML = temp.toFixed(1) + "°C";
+
+      tempEl.classList.remove("hot", "normal", "cold");
+
+      if (temp < 20) {
+        tempEl.classList.add("cold");
+      } else if (temp < 30) {
+        tempEl.classList.add("normal");
+      } else {
+        tempEl.classList.add("hot");
+      }
+    });
+  </script>
+
+</body>
+</html>
